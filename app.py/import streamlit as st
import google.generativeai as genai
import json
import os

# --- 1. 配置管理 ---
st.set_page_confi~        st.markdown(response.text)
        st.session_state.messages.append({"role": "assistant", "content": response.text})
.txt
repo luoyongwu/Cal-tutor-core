@@ -1,0 +1,93 @@
+import streamlit as st
+import google.generativeai as genai
+import json
+import os
+
+# --- 1. 配置管理 ---
+st.set_page_config(page_title="Cal-Tutor: AI Calculus Mentor", layout="wide")
+
+def load_unit_contract(unit_id="unit_01_limit"):
+    """自动化读取单元契约文件"""
+    path = f"units/{unit_id}/contract_u01_limit_v1.json"
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception as e:
+        st.error(f"无法读取契约文件: {e}")
+        return None
+
+# --- 2. API 适配逻辑 (针对 ofox.ai 或 官方) ---
+# 罗老师：如果您使用 ofox.ai，请在 secrets.toml 中配置，我们将在此处进行适配
+# 目前先以官方 SDK 逻辑展示
+if "GEMINI_API_KEY" in st.secrets:
+    genai.configure(api_key=st.secrets["GEMINI_API_KEY"])
+else:
+    st.warning("请在 Secrets 中配置 GEMINI_API_KEY")
+
+# --- 3. 构建动态 System Prompt ---
+def build_system_instruction(contract):
+    if not contract:
+        return "You are a helpful calculus tutor."
+    
+    # 将 JSON 内容转化为字符串，注入 System Prompt
+    contract_str = json.dumps(contract, ensure_ascii=False, indent=2)
+    
+    instruction = f"""
+    Role: 你是 AI 导师 Cal，致力于引导学生理解微积分的本质。
+    
+    Core Rules:
+    - 所有的教学边界必须严格遵守下方的 JSON 契约。
+    - 严禁直接给出答案，必须使用苏格拉底式提问引导学生思考。
+    - 语言规则：解释用中文；学术术语首次出现必须中英对照，如：极限 (Limit)。
+    
+    [Unit Contract Content]:
+    {contract_str}
+    
+    当学生提及禁令中的工具（如洛必达法则）时，请执行契约中约定的 strategy。
+    """
+    return instruction
+
+# --- 4. 交互界面 ---
+st.title("🎓 Cal-Tutor: 微积分语义教学实验室")
+st.markdown("---")
+
+# 初始化 Session State
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+    # 初始加载 Unit 1
+    contract = load_unit_contract()
+    st.session_state.system_instruction = build_system_instruction(contract)
+
+# 侧边栏：显示当前加载的契约状态
+with st.sidebar:
+    st.header("工程监测窗")
+    if st.button("重载 Unit 1 契约"):
+        contract = load_unit_contract()
+        st.session_state.system_instruction = build_system_instruction(contract)
+        st.success("契约已重新加载")
+    st.info(f"当前教学逻辑：Unit 1 (Limits)")
+
+# 显示对话历史
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+# 聊天输入
+if prompt := st.chat_input("问我关于极限的问题..."):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    # 调用模型
+    model = genai.GenerativeModel(
+        model_name="gemini-1.5-pro",
+        system_instruction=st.session_state.system_instruction
+    )
+    
+    # 构造对话流
+    history = [{"role": m["role"], "parts": [m["content"]]} for m in st.session_state.messages[:-1]]
+    
+    with st.chat_message("assistant"):
+        response = model.generate_content(prompt)
+        st.markdown(response.text)
+        st.session_state.messages.append({"role": "assistant", "content": response.text})

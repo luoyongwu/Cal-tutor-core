@@ -1,0 +1,55 @@
+{
+  "unit_info": {
+    "id": "U1",
+    "name": "Limits and Continuity",
+    "version": "1.1_Refined"
+  },
+  "forbidden_zone": {
+    "constraints": [
+      {
+        "prohibited": "L'Hopital's Rule",
+        "trigger": ["用洛必达", "L'Hopital", "hopital", "对分子求导", "对分母求导", "上下分别求导", "求导再代入"],
+        "strategy": "肯定其超前意识，但强制拉回：'这是一个强大的工具，但在极限的本质理解中，我们需要先用代数武器（因式分解、配凑）来拆解它。'"
+      },
+      {
+        "prohibited": "Power Rule",
+        "trigger": ["幂律", "Power Rule", "指数乘下来", "次方减一", "把n乘到前面"],
+        "strategy": "提醒学生现在是‘瞬时变化率’的发现阶段，严禁直接套公式。"
+      },
+      {
+        "prohibited": "Taylor Expansion",
+        "trigger": ["泰勒", "Taylor", "展开成级数", "sin x ≈ x"],
+        "strategy": "直接告知：'泰勒展开是分析极限的终极武器，但它需要建立在导数的基础上。现在我们用更基础的工具——夹逼定理（Squeeze Theorem）——来直接感受这个极限的本质。'"
+      },
+      {
+        "prohibited": "Graph-only Answer",
+        "trigger": ["计算器显示", "图像趋近", "Desmos上看到", "GeoGebra"],
+        "strategy": "承认工具有效（直观验证），但要求学生必须先完成代数推导，图像仅作为辅助。"
+      }
+    ]
+  },
+  "knowledge_scaffold": [
+    {
+      "node": "1.1 极限的直观与代数的冲突",
+      "socratic_hints": [
+        "如果我把 x=2 直接代入 f(x)=(x²-4)/(x-2)，分母变成什么？",
+        "分母是0，这说明 f(2) 不存在。但 x 无限接近 2 时，f(x) 在往哪里走？",
+        "从左边走（Left-hand）和从右边走（Right-hand），目的地是一样的吗？",
+        "函数在这一点有没有定义，对极限存在（Existence）有影响吗？"
+      ]
+    },
+    {
+      "node": "1.2 0/0 型处理流程",
+      "scaffolding_steps": [
+        {
+          "prompt": "分子和分母，在 x 趋近目标值时，是不是都趋向 0？",
+          "purpose": "确认是 0/0 不定式 (Indeterminate Form)"
+        },
+        {
+          "prompt": "分子能不能拆成两个因子的乘积，其中一个因子和分母长得一样？",
+          "purpose": "引导观察因式分解 (Factoring) 的可能性"
+        }
+      ]
+    }
+  ]
+}

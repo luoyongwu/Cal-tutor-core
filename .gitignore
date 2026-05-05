@@ -1,0 +1,5 @@
+.streamlit/
+archive_old/
+__pycache__/
+*.pyc
+.DS_Store
